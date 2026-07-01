@@ -38,7 +38,7 @@ public class CartService {
         CartItem existingCartItem=cartItemRepository.findByUserAndProduct(user,product);
         if(existingCartItem!=null){
             existingCartItem.setQuantity(existingCartItem.getQuantity()+request.getQuantity());
-            existingCartItem.setPrice(product.getPrice().multiply(BigDecimal.valueOf(existingCartItem.getQuantity())));
+            existingCartItem.setPrice(product.getPrice());
             cartItemRepository.save(existingCartItem);
         }
         else{
@@ -46,7 +46,7 @@ public class CartService {
             cartItem.setQuantity(request.getQuantity());
             cartItem.setProduct(product);
             cartItem.setUser(user);
-            cartItem.setPrice(product.getPrice().multiply(BigDecimal.valueOf(request.getQuantity())));
+            cartItem.setPrice(product.getPrice());
             cartItemRepository.save(cartItem);
 
 
@@ -87,5 +87,11 @@ public class CartService {
 
 
 
+    }
+
+    public void clearCart(String userId) {
+
+        userRepository.findById(Long.valueOf(userId)).ifPresent(user->
+                cartItemRepository.deleteByUser(user));
     }
 }
